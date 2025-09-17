@@ -14,4 +14,9 @@
 </ul>
 
 <button><a href="{{ url_for('new_document') }}">New Document</a></button>
+
+{% if session['username'] %}
+    <p><em>Signed in as {{ session['username'] }}</em></p>
+    <button><a href="">Sign Out</a></button>
+{% endif %}
 {% endblock %}

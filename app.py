@@ -6,6 +6,7 @@ from flask import (
     request,
     render_template, 
     send_from_directory,
+    session,
     url_for
     )
 
@@ -22,9 +23,12 @@ def get_data_path():
     
 @app.route("/")
 def index():
-    data_dir = get_data_path()
-    files = os.listdir(data_dir)
-    return render_template("index.html", files=files)
+    if not session.get('username'):
+        return redirect(url_for('signin'))
+    else:
+        data_dir = get_data_path()
+        files = os.listdir(data_dir)
+        return render_template("index.html", files=files)
 
 @app.route("/<filename>")
 def serve_file(filename):
@@ -104,6 +108,27 @@ def delete_file(filename):
         flash(f"{filename} does not exist")
     
     return redirect(url_for("index"))
-    
+
+@app.route("/users/signin", methods=["GET"])
+def show_signin_form():
+    return render_template("signin.html")
+
+@app.route("/users/signin", methods=["POST"])
+def signin():
+    username = request.form['username']
+    password = request.form['password']
+
+    if username == 'admin' and password == 'secret':
+        session['username'] = username
+        flash("Welcome!")
+        return redirect(url_for('index'))
+    else:
+        flash("Invalid credentials")
+        return render_template("signin.html")
+
+@app.route("/users/signout", methods=["POST"])
+def signout():
+    pass
+
 if __name__ == "__main__":
     app.run(debug=True, port=5003)
