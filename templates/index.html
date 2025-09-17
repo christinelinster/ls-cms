@@ -3,9 +3,15 @@
 {% block content %}
 <ul>
     {% for file in files %}
-        <li><a href="{{ url_for('serve_file', filename=file)}}">{{ file }}</a> <a href="{{ url_for('edit_file', filename=file) }}">Edit</a></li>
-        
+    <li>
+        <a href="{{ url_for('serve_file', filename=file)}}">{{ file }}</a>
+        <a href="{{ url_for('edit_file', filename=file) }}">Edit</a>
+        <form class="inline" action="{{ url_for('delete_file', filename=file)}}" method="post">
+            <button type="submit">Delete</button>
+        </form>
+    </li>
     {% endfor %}
 </ul>
+
 <button><a href="{{ url_for('new_document') }}">New Document</a></button>
 {% endblock %}
