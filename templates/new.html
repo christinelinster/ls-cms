@@ -1,0 +1,13 @@
+
+{% extends 'layout.html' %}
+
+{% block content %}
+<form action="{{ url_for('create_file') }}" method="post">
+    <label for="doc_name">
+        Add a new document:
+    </label>
+    <input name="doc_name" type="text">
+    <button type="submit">Create</button>
+</form>
+
+{% endblock %}
