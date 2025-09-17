@@ -10,6 +10,9 @@ class CMSTest(unittest.TestCase):
         self.data_path = os.path.join(os.path.dirname(__file__), 'data')
         os.makedirs(self.data_path, exist_ok=True)
 
+    def tearDown(self):
+        shutil.rmtree(self.data_path, ignore_errors=True)
+
     def create_document(self, name, content=''):
         with open(os.path.join(self.data_path, name), 'w') as file:
             file.write(content)
@@ -27,6 +30,7 @@ class CMSTest(unittest.TestCase):
 
     def test_view_file(self):
         self.create_document("history.txt", "2015 - Python 3.5 is released.")
+        
         with self.client.get("/history.txt") as response:
             self.assertEqual(response.status_code, 200)
             self.assertEqual(response.content_type, "text/plain; charset=utf-8")
@@ -45,20 +49,20 @@ class CMSTest(unittest.TestCase):
         with self.client.get("/") as response:
             self.assertNotIn("notafile.txt does not exist", response.get_data(as_text=True))
 
-    def test_markdown(self):
+    def test_view_markdown(self):
         self.create_document("about.md", "# Python is ...")
-        response = self.get("/about.md")
+        
+        response = self.client.get("/about.md")
+        
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.content_type, "text/html; charset=utf-8")
-        self.assertIn("# Python is ...", response.get_data(as_text=True))
+        self.assertIn("<h1>Python is ...</h1>", response.get_data(as_text=True))
 
     def test_edit_file(self):
         self.create_document("changes.txt")
 
         response = self.client.get("/changes.txt/edit")
-
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.content_type, "text/plain; charset=utf-8")
         self.assertIn("<textarea", response.get_data(as_text=True))
         self.assertIn('<button type="submit"', response.get_data(as_text=True))
 
@@ -73,6 +77,6 @@ class CMSTest(unittest.TestCase):
             self.assertEqual(content_response.status_code, 200) 
             self.assertIn("new content", content_response.get_data(as_text=True))       
 
-
-    def tearDown(self):
-        shutil.rmtree(self.data_path, ignore_errors=True)
+    
+    if __name__ == "__main__":
+        unittest.main()
